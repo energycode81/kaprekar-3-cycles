@@ -13,10 +13,42 @@ numbers that the map permutes cyclically, such as
 
     64308654 → 83208762 → 86526432 → 64308654.
 
-Let a(n) be the number of 3-cycles among n-digit numbers (OEIS [A164735](https://oeis.org/A164735)).
+Let a_n be the number of 3-cycles among n-digit numbers (OEIS [A164735](https://oeis.org/A164735)).
+For example a_8 = 1: the cycle above is the only one among 8-digit numbers.
 
-**Theorem.** For every n ≥ 3, writing n = 18k + i with 0 ≤ i < 18, a(n) = P_i(k) / 40, where
-P_0, …, P_17 are the eighteen explicit polynomials of degree 5 listed in `Kaprekar/Spec.lean`.
+**Theorem.** Let n ≥ 3. Divide n by 18: let k be the quotient and i the remainder, so that
+n = 18k + i with 0 ≤ i ≤ 17. Then a_n = a_{18k+i} is given by the following table: the
+remainder i selects the row, and the quotient k is substituted into it.
+
+| i | 40 · a_{18k+i} |
+|---|---|
+| 0 | 3(243k⁵ + 405k⁴ + 35k³ + 395k² − 318k + 40) |
+| 1 | k(729k⁴ − 405k³ − 615k² + 225k + 106) |
+| 2 | 729k⁵ + 1620k⁴ + 735k³ + 1320k² − 684k + 40 |
+| 3 | k(729k⁴ − 705k² + 136) |
+| 4 | 3k(243k⁴ + 675k³ + 515k² + 565k − 118) |
+| 5 | k(729k⁴ + 405k³ − 615k² − 225k + 106) |
+| 6 | 3k(243k⁴ + 810k³ + 845k² + 790k + 32) |
+| 7 | 3k(k + 1)(243k³ + 27k² − 142k + 12) |
+| 8 | 729k⁵ + 2835k⁴ + 3705k³ + 3405k² + 726k + 40 |
+| 9 | 3k(k + 1)(243k³ + 162k² − 127k − 18) |
+| 10 | 729k⁵ + 3240k⁴ + 5055k³ + 4860k² + 1636k + 160 |
+| 11 | 3k(k + 1)(243k³ + 297k² − 52k − 48) |
+| 12 | 729k⁵ + 3645k⁴ + 6585k³ + 6795k² + 2926k + 400 |
+| 13 | 3k(k + 1)(243k³ + 432k² + 83k − 58) |
+| 14 | 729k⁵ + 4050k⁴ + 8295k³ + 9270k² + 4696k + 800 |
+| 15 | 3k(k + 1)(243k³ + 567k² + 278k − 28) |
+| 16 | 3(k + 3)(243k⁴ + 756k³ + 1127k² + 734k + 160) |
+| 17 | 3k(k + 1)(243k³ + 702k² + 533k + 62) |
+
+Examples:
+
+- n = 8: k = 0, i = 8. Row 8 at k = 0 gives 40, so a_8 = 40 / 40 = 1.
+- n = 12: k = 0, i = 12. Row 12 at k = 0 gives 400, so a_12 = 10.
+- n = 26: k = 1, i = 8. Row 8 at k = 1 gives 11440, so a_26 = 286.
+
+So 8-digit and 26-digit numbers use the same row, because both leave remainder 8 when divided
+by 18; they differ only in k.
 
 This is Conjecture 23 of
 
@@ -25,15 +57,67 @@ This is Conjecture 23 of
 
 The authors found the formula by fitting the 70 known terms. They identified two families of
 numbers lying on 3-cycles, but could not rule out further families for large n. The proof here
-shows that there are no others, and then counts the two families.
+shows that there are no others, and then counts the two families: for n = 12, for instance,
+they contain 12 + 3·6 = 30 numbers, which form the 10 cycles.
 
-Simple example: for n = 12 the two families give 12 + 3·6 = 30 numbers on 3-cycles, so
-a(12) = 10, and the formula gives P_12(0) / 40 = 400 / 40 = 10.
+### Why 18 cases
+
+Every number on a 3-cycle follows one of two digit patterns (the families X and Y of the paper),
+each made of blocks of repeated digits whose lengths can vary. Counting 3-cycles among n-digit
+numbers therefore means counting the ways to choose the block lengths so that they add up to n
+digits.
+
+Counts of this kind are given by polynomials. A simple example, which has nothing to do with
+digits: take a whole number t and count the ways to write it as a sum of two positive integers,
+where the order matters. The answer is t − 1. For t = 5 the four ways are 1 + 4, 2 + 3, 3 + 2
+and 4 + 1.
+
+Often, though, one polynomial is not enough, and the formula depends on a remainder. Change
+the example so that the order does not matter. Then 5 can be written in two ways (1 + 4 and
+2 + 3) and 6 in three ways (1 + 5, 2 + 4 and 3 + 3). The count is t/2 when t is even and
+(t − 1)/2 when t is odd: two polynomials, selected by the remainder of t modulo 2.
+
+The Kaprekar count a_n behaves the same way, with the remainder of the number of digits n
+modulo 18 in place of the remainder of t modulo 2. Three effects depend on n:
+
+- **Even or odd.** The numbers in family Y always have an even number of digits (8, 10, 12, …).
+  So family Y contributes to a_n when n is even and contributes nothing when n is odd.
+
+  *Example.* The smallest member of family Y is the 8-digit number 64308654, which lies on the
+  cycle shown at the top. With 10 digits, family Y gives three cycles, one of them being
+  6431088654 → 8732087622 → 8655264432. With 9 digits it gives none, and indeed a_9 = 0.
+
+- **A block of 9 digits.** A number in family X has 2 × (a whole number) + 9m digits, where m
+  counts how many times a certain 9-digit group of blocks is repeated. The first part is always
+  even, so if n is even then m must be even (m = 0, 2, 4, …), and if n is odd then m must be odd
+  (m = 1, 3, 5, …). Either way m goes up in steps of 2, and each step costs 2 × 9 = 18 digits.
+
+  *Example.* With m = 0 the first cycle of family X has 10 digits:
+  9751088421 → 9775084221 → 9755084421. With m = 1 the first has 19 digits:
+  9876542109887543211 → 9877654209875432211 → 9876554209875443211. With m = 2 the first has
+  28 digits. So for even n a new batch of cycles appears at 10, 28, 46, … digits, and for odd n
+  at 19, 37, 55, … digits: every 18 digits in both cases.
+
+- **A correction with period 3.** Some choices of block lengths in family X give a number that
+  the map sends to itself (a fixed point) instead of a 3-cycle. This happens when three of the
+  block lengths line up. These choices are subtracted from the count, and how many there are
+  depends on a remainder modulo 3.
+
+  *Example.* The smallest member of family X is 97508421, and the map sends it to itself:
+  98754210 − 01245789 = 97508421. With m = 0, the number of such choices for
+  n = 8, 10, 12, 14, 16, 18, 20, 22, 24, 26 is 1, 2, 3, 5, 7, 9, 12, 15, 18, 22. It grows by
+  1, 1, 2, 2, 2, 3, 3, 3, 4: the step goes up once every three terms, so the exact count depends
+  on which of three positions n is in.
+
+Together these repeat exactly every 18 digits. For a fixed remainder i they always work out the
+same way, so a_{18k+i} is an exact polynomial in k: one polynomial for each of the 18
+remainders. The degree is 5 because, for each m, family X has four free block lengths (degree 4),
+and summing over the possible values of m adds one more.
 
 ## Where to look
 
 - **Statement:** `Kaprekar/Spec.lean` (about 60 lines, self-contained). It defines the map, the
-  count `numThreeCycles`, the polynomials `conjPoly`, and
+  count `numThreeCycles`, the table above as `conjPoly i k`, and
   `Conjecture23 : ∀ n, 3 ≤ n → 40 * numThreeCycles n = conjPoly (n % 18) (n / 18)`.
 - **Theorem:** `conjecture23 : Conjecture23` in `Kaprekar/Main.lean`.
 
