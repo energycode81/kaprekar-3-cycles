@@ -120,6 +120,11 @@ and summing over the possible values of m adds one more.
   count `numThreeCycles`, the table above as `conjPoly i k`, and
   `Conjecture23 : ∀ n, 3 ≤ n → 40 * numThreeCycles n = conjPoly (n % 18) (n / 18)`.
 - **Theorem:** `conjecture23 : Conjecture23` in `Kaprekar/Main.lean`.
+- **Classification:** `paper_classification` in `Kaprekar/Paper.lean`. It defines the paper's
+  patterns X_{m,a,b,c,d,e} and Y_{a,b,c} as numbers (`numX`, `numY`) and proves that every number
+  on a 3-cycle is a non-fixed X_{m,a,b,c,d,e}, or a Y_{a,b,c}, or one of the other two members of
+  the cycle of a Y_{a,b,c}. The same file proves the paper's arrow
+  X_{m,a,b,c,d,e} → X_{m,c−1,b,d,a+1,e} (`numX_step`) using the standard axioms only.
 
 ## Status
 
@@ -163,6 +168,7 @@ No `sorry`, no extra axioms.
 | `Cycle`, `Cycle2`, `Cycle3`, `Card` | `card_cycle`: cycle points ↔ parameter sets |
 | `Count`, `Count2`, `Final` | Counting the parameter sets; identity with `conjPoly` |
 | `Main` | `conjecture23` |
+| `Paper` | The families as the paper writes them: `numX_step`, `numX_cycle`, `numY_cycle`, `paper_classification` |
 
 `gen_count.py` and `gen_final.py` generated `Count.lean` and `Final.lean`; they are not trusted.
 `Bench.lean` is a small timing tool and is not part of the proof.

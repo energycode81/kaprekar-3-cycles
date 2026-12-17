@@ -21,4 +21,5 @@ import Kaprekar.Count
 import Kaprekar.Count2
 import Kaprekar.Final
 import Kaprekar.Main
+import Kaprekar.Paper
 import Kaprekar.Sanity
