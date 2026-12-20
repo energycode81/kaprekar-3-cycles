@@ -116,6 +116,9 @@ and summing over the possible values of m adds one more.
 
 ## Where to look
 
+- **Readable account:** [`doc/kaprekar-3-cycles-proof.pdf`](doc/kaprekar-3-cycles-proof.pdf), a
+  five-page note on what is proved, why the two families X and Y are the key, and how they were
+  shown to be the only 3-cycles. The LaTeX source is beside it.
 - **Statement:** `Kaprekar/Spec.lean` (about 60 lines, self-contained). It defines the map, the
   count `numThreeCycles`, the table above as `conjPoly i k`, and
   `Conjecture23 : ∀ n, 3 ≤ n → 40 * numThreeCycles n = conjPoly (n % 18) (n / 18)`.

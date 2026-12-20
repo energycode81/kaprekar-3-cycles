@@ -1,0 +1,278 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{parskip}
+
+\newtheoremstyle{spaced}{10pt}{10pt}{\itshape}{}{\bfseries}{.}{.5em}{}
+\theoremstyle{spaced}
+\newtheorem*{theorem}{Theorem}
+\newtheorem*{classthm}{Classification Theorem}
+\newcommand{\K}{K}
+\newcommand{\code}[1]{\texttt{#1}}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\setcounter{secnumdepth}{0}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.6ex \@plus .4ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\title{Why the Kaprekar 3-cycle formula is true:\\[2pt]
+\large a readable account of the Kauers--Koutschan Conjecture~23 proof}
+\author{Jeff Echt}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{What is proved}
+
+\emph{The paper} below means the 2023 paper of Kauers and Koutschan~\cite{KK}. \emph{This note}
+is the document you are reading.
+
+The Kaprekar map $\K$ sends a whole number to its digits in descending order minus its digits in
+ascending order: $\K(6174) = 7641 - 1467 = 6174$. A \emph{3-cycle} is three different numbers
+that $\K$ sends round in a circle, $x \to \K(x) \to \K(\K(x)) \to x$. Let $a_n$ be the number
+of 3-cycles among numbers with exactly $n$ digits (OEIS sequence A164735~\cite{OEIS}).
+
+The paper conjectured a formula for $a_n$ and did not prove it. It is now proved, and the proof
+is checked in Lean~4~\cite{repo}.
+
+\begin{theorem}[Conjecture~23 of Kauers and Koutschan~\cite{KK}]
+Let $n \ge 3$. Divide $n$ by $18$, with quotient $k$ and remainder $i$, so that $n = 18k + i$
+and $0 \le i \le 17$. Then
+\[
+a_{18k+i} = \frac{1}{40}
+\begin{cases}
+3(243k^5 + 405k^4 + 35k^3 + 395k^2 - 318k + 40), & i = 0;\\
+k(729k^4 - 405k^3 - 615k^2 + 225k + 106), & i = 1;\\
+729k^5 + 1620k^4 + 735k^3 + 1320k^2 - 684k + 40, & i = 2;\\
+k(729k^4 - 705k^2 + 136), & i = 3;\\
+3k(243k^4 + 675k^3 + 515k^2 + 565k - 118), & i = 4;\\
+k(729k^4 + 405k^3 - 615k^2 - 225k + 106), & i = 5;\\
+3k(243k^4 + 810k^3 + 845k^2 + 790k + 32), & i = 6;\\
+3k(k + 1)(243k^3 + 27k^2 - 142k + 12), & i = 7;\\
+729k^5 + 2835k^4 + 3705k^3 + 3405k^2 + 726k + 40, & i = 8;\\
+3k(k + 1)(243k^3 + 162k^2 - 127k - 18), & i = 9;\\
+729k^5 + 3240k^4 + 5055k^3 + 4860k^2 + 1636k + 160, & i = 10;\\
+3k(k + 1)(243k^3 + 297k^2 - 52k - 48), & i = 11;\\
+729k^5 + 3645k^4 + 6585k^3 + 6795k^2 + 2926k + 400, & i = 12;\\
+3k(k + 1)(243k^3 + 432k^2 + 83k - 58), & i = 13;\\
+729k^5 + 4050k^4 + 8295k^3 + 9270k^2 + 4696k + 800, & i = 14;\\
+3k(k + 1)(243k^3 + 567k^2 + 278k - 28), & i = 15;\\
+3(k + 3)(243k^4 + 756k^3 + 1127k^2 + 734k + 160), & i = 16;\\
+3k(k + 1)(243k^3 + 702k^2 + 533k + 62), & i = 17.
+\end{cases}
+\]
+\end{theorem}
+
+\emph{Example.} $n = 26 = 18\cdot 1 + 8$, so $k = 1$, $i = 8$, and
+$a_{26} = 11440/40 = 286$.
+
+\section{The two families $X$ and $Y$}
+
+The paper describes two families of numbers that lie on 3-cycles. An exponent means a digit
+repeated: $7^3$ is $777$ and $7^0$ is nothing.
+
+\paragraph{Family $X$.} One number for each choice of whole numbers $m, a, b \ge 0$ and
+$c, d, e \ge 1$:
+\[
+X_{m,a,b,c,d,e} \;=\;
+9^{e}\,8^{m}\,7^{d}\,6^{m}\,5^{c}\,4^{m}\,3^{b}\,2^{m}\,1^{a}\,0\;
+9^{m}\,8^{a+1}\,7^{m}\,6^{b}\,5^{m}\,4^{c}\,3^{m}\,2^{d}\,1^{m}\,0^{e-1}\,1 .
+\]
+The map sends $X_{m,a,b,c,d,e} \to X_{m,c-1,b,d,a+1,e} \to X_{m,d-1,b,a+1,c,e}$ and then back
+to the start. That is a 3-cycle, except when $a + 1 = c = d$: then the number is sent to
+itself. The number has $2(a+b+c+d+e+1) + 9m$ digits.
+
+\emph{Example} ($m = 0$, $a = 1$, $b = 0$, $c = d = e = 1$):
+$\;9751088421 \to 9775084221 \to 9755084421 \to 9751088421$.
+
+\paragraph{Family $Y$.} One number for each choice of whole numbers $a, c \ge 0$ and
+$b \ge 1$ (new letters, unrelated to those of $X$):
+\[
+Y_{a,b,c} \;=\; 6\,5^{c}\,4\,3^{b}\,1^{a}\,0\;8^{a+1}\,6^{b}\,5\,4^{c+1} .
+\]
+Every such number lies on a 3-cycle. It has $2(a+b+c) + 6$ digits, always an even number.
+
+\emph{Example} ($a = 0$, $b = 1$, $c = 0$):
+$\;64308654 \to 83208762 \to 86526432 \to 64308654$.
+
+\section{Why $X$ and $Y$ are the key}
+
+Conjecture~23 is only the formula above. It does not mention $X$ or $Y$. In the paper the two
+families come afterwards, as an explanation: the paper shows that these numbers lie on 3-cycles,
+and that counting those 3-cycles gives the same values as the formula.
+
+That left one gap. Nothing showed that $X$ and $Y$ are \emph{all} the 3-cycles. If one more
+3-cycle existed at some large $n$, then $a_n$ would be larger than the count from $X$ and $Y$,
+and the formula would fail at that $n$. The authors said so, and wrote that this was the
+conjecture in their paper they believed least.
+
+So the formula is true for every $n$ exactly when there are no other 3-cycles. In this note the
+two families are therefore not an add-on. They are the proof:
+
+\begin{enumerate}
+\item show that every 3-cycle, at every length, comes from $X$ or $Y$;
+\item count the 3-cycles of $X$ and $Y$ with $n$ digits.
+\end{enumerate}
+
+\begin{classthm}
+A number lies on a 3-cycle of the Kaprekar map exactly when it is
+\begin{itemize}
+\item a number $X_{m,a,b,c,d,e}$ for which $a + 1 = c = d$ does not hold, or
+\item a number $Y_{a,b,c}$, or one of the other two members of its cycle, $\K(Y_{a,b,c})$ and
+$\K(\K(Y_{a,b,c}))$.
+\end{itemize}
+\end{classthm}
+
+The paper did not state this, even as a conjecture. Both it and the formula of Conjecture~23 are
+proved in Lean.
+
+\section{How $X$ and $Y$ were shown to be the only cases}
+
+There are infinitely many lengths $n$, so no computer search over numbers can settle the
+question. The proof turns it into a finite problem in four moves.
+
+\paragraph{1. The result of the map has a fixed layout.} Sort the digits in descending order
+and pair the first with the last, the second with the second-last, and so on. Let
+$d_1 \ge d_2 \ge \dots \ge d_m$ be the differences of the pairs that are not zero. Doing the
+subtraction with borrowing, once, for a general number, gives the digits of the result in order:
+\[
+\underbrace{d_1,\ \dots,\ d_{m-1},\ d_m - 1}_{\text{left part}}\quad
+\underbrace{9,\ \dots,\ 9}_{n - 2m\ \text{nines}}\quad
+\underbrace{9 - d_m,\ 9 - d_{m-1},\ \dots,\ 9 - d_2,\ 10 - d_1}_{\text{right part}} .
+\]
+\emph{Example.} $7641$ has pairs $(7,1)$ and $(6,4)$, with differences $6$ and $2$. The rule
+gives $6,\ 2 - 1 \mid 9 - 2,\ 10 - 6$, that is $6174$, and indeed $7641 - 1467 = 6174$.
+
+A number on a cycle is the result of the map applied to the member before it. So every number on
+a cycle has this layout.
+
+\paragraph{2. Only ten numbers matter, and they depend on six unknowns.} The map sorts the
+digits first, so its result depends only on how many $0$s, $1$s, \dots, $9$s the number has.
+Call these ten counts $R_0, \dots, R_9$. A 500-digit number is, for this purpose, just ten
+numbers.
+
+The layout says more. A difference $d$ in the left part comes with $9 - d$ in the right part.
+So for a number on a cycle, the count of $1$s matches the count of $8$s, the $2$s match the
+$7$s, the $3$s the $6$s, and the $4$s the $5$s, apart from the two adjusted digits at the ends
+of the two parts. The ten counts are then fixed by six whole numbers: four shared counts, the
+number of pairs with difference $9$, and the number of pairs of equal digits. Which two digits
+are adjusted depends on $d_m$ and $d_1$ ($45$ possibilities), and the middle depends on whether
+$n$ is even or odd. That makes $45 \times 2 = 90$ cases. The length $n$ itself no longer
+appears.
+
+\paragraph{3. In each case the question is a finite one.} Applying the map to the ten counts
+uses only addition, subtraction, and questions of the form ``which of these two counts is
+larger?''. Once those questions are answered one way, the new counts are simple expressions in
+the six unknowns, and ``three applications bring the counts back'' is a short list of linear
+equations and inequalities. There are finitely many ways to answer the questions. Each way is
+called a \emph{branch}.
+
+A program, the \emph{checker}, goes through every branch of every case and shows that the
+branch either
+\begin{itemize}
+\item has no solutions at all, or
+\item forces the digit counts of family $X$, of family $Y$, or of a number the map sends to
+itself.
+\end{itemize}
+It shows ``no solutions'' by adding inequalities until they give something plainly false.
+\emph{Example:} if a branch requires $u \ge v + 1$ and $v \ge u$, adding the two gives
+$u + v \ge u + v + 1$, that is $0 \ge 1$. So no $u$ and $v$ exist and the branch is empty. Such a combination is called a
+\emph{certificate}. Farkas' lemma says that one always exists when a system of linear
+inequalities has no real solution.
+The checker finds such a combination by an ordinary numerical method, then confirms it in exact
+whole-number arithmetic. Only the confirmation counts.
+
+Because the unknowns stand for \emph{any} whole numbers, one branch covers all lengths at once.
+This is a proof for every $n$, not a test of many $n$.
+
+\paragraph{4. From digit counts back to numbers.} The counts of a cycle member fix the counts
+of the member before it, hence that member's sorted digits and its differences, hence, by the
+layout in move~1, the exact digits of the cycle member in order. Carried out for the counts of
+$X$ and $Y$, this gives the paper's patterns.
+
+\paragraph{Counting.} With the classification in hand, $a_n$ is a count of parameter choices.
+Family $Y$ gives $\binom{n/2 - 2}{2}$ cycles when $n$ is even. Family $X$ gives, for each $m$
+with the same parity as $n$ and $9m \le n$, one third of the choices with $n$ digits that are
+not sent to themselves. 
+
+\emph{Example: $n = 12$.} For family $X$ only $m = 0$ is possible, and $12$ digits means
+$a + b + c + d + e = 5$. There are $15$ such choices, so $15$ numbers of family $X$ have $12$
+digits. Three of them have $a + 1 = c = d$ and are sent to themselves. The other
+$15 - 3 = 12$ numbers lie on 3-cycles, three numbers to a cycle, so family $X$ gives
+$12/3 = 4$ cycles. Family $Y$ gives $\binom{4}{2} = 6$ cycles. The total is $4 + 6 = 10$, and
+the formula gives $a_{12} = 400/40 = 10$.
+
+The Lean proof shows the two agree for every $n \ge 3$ by induction,
+going from $n$ to $n + 18$.
+
+\section{What is proved in Lean, and what goes beyond it}
+
+Lean~4 is a proof assistant. Definitions, statements and proofs are written in its language,
+and a small trusted program, the \emph{kernel}, checks every step. The repository~\cite{repo}
+contains the following.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright}p{0.36\textwidth}>{\raggedright}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}}
+\toprule
+Statement & Where in the repository & How it is established\\
+\midrule
+The formula of Conjecture~23 holds for all $n \ge 3$ & \code{conjecture23} in \code{Kaprekar/Main.lean}; the statement itself is in \code{Kaprekar/Spec.lean} & Kernel, plus the 95 runs below\\
+\addlinespace[7pt]
+The Classification Theorem & \code{paper\_classification} in \code{Kaprekar/Paper.lean} & Kernel, plus the 95 runs below\\
+\addlinespace[7pt]
+$X$ numbers cycle as the paper says & \code{numX\_step}, \code{numX\_cycle}, \code{numX\_fixed\_iff} in \code{Kaprekar/Paper.lean} & Kernel only\\
+\addlinespace[7pt]
+The checker is correct: if it answers ``true'' for a case, the classification holds in that case & \code{checkLabel\_sound} in \code{Kaprekar/Sound.lean}; the checker is \code{checkLabel} in \code{KCore/Defs.lean} & Kernel only\\
+\addlinespace[7pt]
+The checker answers ``true'' on all $90$ cases, and a smaller checker does on $5$ steps of the families & \code{Kaprekar/Run/*.lean} and \code{Kaprekar/RunFam.lean} & Compiled and run (\code{native\_decide})\\
+\addlinespace[7pt]
+The count of $X$ and $Y$ equals the $18$ polynomials (induction from $n$ to $n + 18$) & \code{Kaprekar/Final.lean} & Kernel only\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{The part beyond the kernel.} The kernel checks the proof that the checker is
+correct. It does not repeat the checker's search. For that, Lean compiles the checker, runs it,
+and accepts its answer. There are $95$ such runs because the work comes in $95$ separate pieces: one
+run for each of the $90$ cases of move~2, and $5$ short runs confirming how the map acts on the
+digit counts of the families (two for $X$, with $m$ even and $m$ odd, and three for the three
+steps of a $Y$ cycle). Lean records each such step as an extra axiom, so they are visible:
+the final theorem depends on Lean's three standard axioms and on exactly these $95$ runs.
+Trusting the result therefore means trusting the Lean kernel, the Lean compiler on these $95$
+runs, and that \code{Spec.lean} states the conjecture correctly.
+
+\paragraph{Checks outside Lean.}
+\begin{itemize}
+\item The $18$ polynomials in \code{Spec.lean} were compared with the paper, and their values
+agree with the published values of $a_n$ for $n = 3$ to $70$.
+\item A direct count from the definition of a 3-cycle agrees with the OEIS for $n = 1$ to $16$.
+\item The whole development was rebuilt from scratch on a second machine (GitHub's servers,
+Linux), with the same result and the same list of axioms.
+\end{itemize}
+
+\paragraph{Limits.} This proof has not been peer reviewed, and the authors of the paper have
+not yet been asked to confirm that \code{Spec.lean} matches their conjecture. The proof was developed with
+Anthropic's Claude Fable~5.2. The Lean files, not this note, are the proof.
+
+\begin{thebibliography}{9}
+\bibitem{KK} M.~Kauers and C.~Koutschan, Some D-finite and some possibly D-finite sequences in
+the OEIS, \emph{Journal of Integer Sequences} \textbf{26} (2023), Article 23.4.5.
+\href{https://arxiv.org/abs/2303.02793}{arXiv:2303.02793}. Conjecture~23 is in Section~6.8.
+\bibitem{OEIS} OEIS Foundation Inc., Sequence A164735, \emph{The On-Line Encyclopedia of Integer
+Sequences}, \url{https://oeis.org/A164735}. Terms by Joseph Myers (2009).
+\bibitem{repo} J.~Echt, \emph{A Lean 4 proof of Kauers--Koutschan Conjecture 23}, 2026,
+\url{https://github.com/energycode81/kaprekar-3-cycles}.
+\end{thebibliography}
+
+\end{document}
