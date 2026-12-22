@@ -3,7 +3,8 @@
 Jeff Echt, December 2026
 
 This repository contains a complete, machine-checked proof of a conjecture about the Kaprekar map
-that was stated as open in 2023. The proof compiles in Lean 4 with Mathlib, with no `sorry`.
+that was stated as open in 2023. It is an independent proof; an earlier one exists (see
+"Related work" below). The proof compiles in Lean 4 with Mathlib, with no `sorry`.
 
 ## The result
 
@@ -133,6 +134,21 @@ and summing over the possible values of m adds one more.
 
 The proof is checked by Lean, subject to the trust assumptions listed below. It has not been
 peer reviewed.
+
+## Related work
+
+This is not the first proof. An earlier, independent Lean 4 proof of an equivalent statement
+exists at [lefttosolve.com/p/oeis-a164735](https://lefttosolve.com/p/oeis-a164735). It proves the
+recurrence and generating function conjectured for A164735 by Chai Wah Wu in 2024, which are
+equivalent to the closed form above. Its key reduction was merged on 29 November 2026
+([pull request](https://github.com/lefttosolve2/open-math-agents/pull/67330)) and the problem was
+marked closed there on 12 December 2026; as of 21 December 2026 its statement was still under
+review on that site. It also proceeds by showing that the families X and Y are the only 3-cycles.
+
+The proof in this repository was developed in December 2026 without knowledge of that work. I
+learned of it on 21 December 2026. The two are separate developments: this one states the
+Kauers–Koutschan closed form directly (`Kaprekar/Spec.lean`) and ties the classification to the
+digit patterns printed in their paper (`paper_classification`).
 
 ## How this was made
 
